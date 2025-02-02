@@ -1,0 +1,327 @@
+import sys
+import tkinter
+import customtkinter
+from tkinter import *
+from PIL import ImageTk, Image
+import PIL
+from tkinter import messagebox
+import hashlib
+
+import pymysql
+
+
+
+
+
+# Password hashing function
+def hash_password(password):
+    return hashlib.sha256(password.encode()).hexdigest()
+
+
+#############################################################################################################
+#############################################################################################################
+
+class LoginForm:
+    def __init__(self, salonApp):
+        self.salonApp = salonApp
+        customtkinter.set_appearance_mode("dark")
+        customtkinter.set_default_color_theme("dark-blue")
+
+        self.salonApp.geometry("900x600")
+        self.salonApp.title("Salonistar")
+
+       
+        self.login_attempts = 0
+
+       
+        self.background_img = ImageTk.PhotoImage(Image.open("Bg.jpg"))
+        bg = customtkinter.CTkLabel(master=self.salonApp, image=self.background_img)
+        bg.pack()
+
+       
+        frame_login = customtkinter.CTkFrame(master=self.salonApp, width=320, height=360, corner_radius=15)
+        frame_login.place(relx=0.5, rely=0.5, anchor=tkinter.CENTER)
+
+       
+        l2 = customtkinter.CTkLabel(master=frame_login, text="LOG-IN TO YOUR ACCOUNT", font=('Georgia', 20))
+        l2.place(x=25, y=45)
+
+        self.entry1 = customtkinter.CTkEntry(master=frame_login, width=220, placeholder_text="Username or Email")
+        self.entry1.place(x=50, y=110)
+        self.entry1.bind("<FocusIn>", lambda event: self.clear_placeholder(self.entry1, "Username"))
+
+      
+        self.entry2 = customtkinter.CTkEntry(master=frame_login, width=220, placeholder_text="Password", show="*")
+        self.entry2.place(x=50, y=165)
+        self.entry2.bind("<FocusIn>", lambda event: self.clear_placeholder(self.entry2, "Password"))
+
+        
+        self.entry1.bind("<Return>", self.check_button)
+        self.entry2.bind("<Return>", self.check_button)
+
+      
+        self.buttonlogin = customtkinter.CTkButton(
+            master=frame_login,
+            width=220,
+            text='Login',
+            text_color='black',
+            corner_radius=6,
+            fg_color='#FFE6C9',
+            hover_color="#A4A4A4",
+            command=self.check_button
+        )
+        self.buttonlogin.place(x=50, y=240)
+
+       
+        google_icon = customtkinter.CTkImage(Image.open("google.png").resize((20, 20), Image.LANCZOS))
+        button_google = customtkinter.CTkButton(
+            master=frame_login,
+            image=google_icon,
+            text="Google",
+            width=100,
+            height=20,
+            corner_radius=6,
+            compound="left",
+            text_color='black',
+            fg_color='#FFE6C9',
+            hover_color="#A4A4A4"
+        )
+        button_google.place(x=170, y=290)
+
+       
+        self.l2 = customtkinter.CTkLabel(master=frame_login, text="Forget Password", font=('arial', 12))
+        self.l2.place(x=165, y=195)
+        self.l2.bind("<Button-1>", lambda event: PasswordWindow(self.salonApp))  # Bind click event
+
+       
+        self.l3 = customtkinter.CTkLabel(master=frame_login, text="Sign Up", font=('arial', 12), cursor="hand2")
+        self.l3.place(x=50, y=195)
+        self.l3.bind("<Button-1>", lambda event: self.open_signup())  # Bind click event
+
+    def clear_placeholder(self, entry, placeholder):
+        """Clear placeholder text when the entry is focused."""
+        if entry.get() == placeholder:
+            entry.delete(0, END)
+
+#############################################################################################################
+
+    def check_button(self, event=None):
+        """Validate username and password."""
+        username_or_email = self.entry1.get()  
+        password = self.entry2.get() 
+
+        if username_or_email == "" or password == "":
+            messagebox.showerror("Error", "All fields are required", parent=self.salonApp)
+        else:
+            user_found = False
+    
+            db = Database()
+            self.cursor = db.cursor
+            self.cursor.execute("SELECT username, email, password FROM data")
+            for username, email, hashed_password in self.cursor.fetchall():
+                if username_or_email == username or username_or_email == email:
+                    if hashed_password == hash_password(password):
+                        user_found = True
+                        break
+            
+            if user_found:
+                messagebox.showinfo("Success", "Login successful", parent=self.salonApp)
+                self.button_function()
+            else:
+                self.login_attempts += 1
+
+                if self.login_attempts >= 5:
+                    self.buttonlogin.configure(state="disabled")
+                    messagebox.showerror("Error", "Too many failed attempts. Login disabled.", parent=self.salonApp)
+                else:
+                    remaining_attempts = 5 - self.login_attempts
+                    messagebox.showerror("Error", f"Invalid username or password. {remaining_attempts} attempts remaining.", parent=self.salonApp)
+
+#############################################################################################################
+
+    def button_function(self):
+        self.salonApp.destroy()
+        WelcomeWindow()
+
+    def open_signup(self):
+        self.salonApp.destroy()
+        SignUp()
+
+#############################################################################################################
+#############################################################################################################
+
+class PasswordWindow:
+    def __init__(self, parent):
+        self.parent = parent
+        self.forgot_window = customtkinter.CTk()
+        self.forgot_window.geometry("400x300")
+        self.forgot_window.title("Forgot Password")
+
+        # Add a label to the new window
+        l1 = customtkinter.CTkLabel(master=self.forgot_window, text="Enter your email to reset password", font=('arial', 16))
+        l1.pack(pady=20)
+
+        # Add email entry
+        self.email_entry = customtkinter.CTkEntry(master=self.forgot_window, width=280, placeholder_text="Email Address")
+        self.email_entry.pack(pady=10)
+
+        # Add submit button
+        submit_button = customtkinter.CTkButton(
+            master=self.forgot_window,
+            text="Submit",
+            text_color='black',
+            fg_color='#FFE6C9',
+            hover_color="#A4A4A4",
+            command=self.submit_forgot_password
+        )
+        submit_button.pack(pady=10)
+
+        self.forgot_window.mainloop()
+
+    def submit_forgot_password(self):
+        messagebox.showinfo("Password Reset", "A password reset link has been sent to your email.")
+
+
+#############################################################################################################
+#############################################################################################################
+
+class SignUp(customtkinter.CTk):
+    def __init__(self):
+        super().__init__()
+        self.geometry("900x600")
+        self.title("Sign Up")
+        self.db= Database()
+
+        # Create sign-up frame
+        frame_signup = customtkinter.CTkFrame(master=self, width=320, height=520, corner_radius=15)
+        frame_signup.place(relx=0.5, rely=0.5, anchor=tkinter.CENTER)
+
+        # Add sign-up label
+        l2 = customtkinter.CTkLabel(master=frame_signup, text="CREATE YOUR ACCOUNT", font=('Georgia', 20))
+        l2.place(x=25, y=45)
+
+        # Add email entry
+        self.email_entry = customtkinter.CTkEntry(master=frame_signup, width=220, placeholder_text="Email Address")
+        self.email_entry.place(x=50, y=110)
+
+        # Add username entry
+        self.username_entry = customtkinter.CTkEntry(master=frame_signup, width=220, placeholder_text="Username")
+        self.username_entry.place(x=50, y=165)
+
+        # Add password entry
+        self.password_entry = customtkinter.CTkEntry(master=frame_signup, width=220, placeholder_text="Password", show="*")
+        self.password_entry.place(x=50, y=220)
+
+        # Add confirm password entry
+        self.confirm_password_entry = customtkinter.CTkEntry(master=frame_signup, width=220, placeholder_text="Confirm Password", show="*")
+        self.confirm_password_entry.place(x=50, y=275)
+
+        # Add sign-up button
+        button_signup = customtkinter.CTkButton(
+            master=frame_signup,
+            width=220,
+            text='Sign Up',
+            text_color='black',
+            corner_radius=6,
+            fg_color='#FFE6C9',
+            hover_color="#A4A4A4",
+            command=self.submit_signup
+        )
+        button_signup.place(x=50, y=340)
+
+        self.mainloop()
+
+    def submit_signup(self):
+        email = self.email_entry.get()
+        username = self.username_entry.get()
+        password = self.password_entry.get()
+        confirm_password = self.confirm_password_entry.get()
+
+        if email == "" or username == "" or password == "" or confirm_password == "":
+            messagebox.showerror("Error", "All fields are required.")
+            return
+        
+        if '@'  not in email and '.com' not in email:
+            messagebox.showerror("Error", "Invalid email address.")
+            return
+
+        if password != confirm_password:
+            messagebox.showerror("Error", "Passwords do not match.")
+            return
+
+        # Define Salon_database as a dictionary to store user data
+        
+
+        if self.db.user_exists(username):
+            messagebox.showerror("Error", "Username already exists.")
+            return
+        
+
+#############################################################################################################
+        else:
+            Database()
+
+        self.db.insert_user(email, username, password)
+        messagebox.showinfo("Success", "Account created successfully!")
+        self.destroy()
+        root = customtkinter.CTk()
+        LoginForm(root)
+        root.mainloop()
+#############################################################################################################
+#############################################################################################################
+class Database:
+    def __init__(self, host="localhost", user="root", password="1234567890", db_name="Salon_database"):
+        self.connection = None
+        self.cursor = None
+        self.connect(host, user, password, db_name)
+
+    def connect(self, host, user, password, db_name):
+        try:
+            self.connection = pymysql.connect(host=host, user=user, password=password)
+            self.cursor = self.connection.cursor()
+            self.cursor.execute(f"CREATE DATABASE IF NOT EXISTS {db_name}")
+            self.cursor.execute(f"USE {db_name}")
+            self.cursor.execute("""
+                CREATE TABLE IF NOT EXISTS data (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    email VARCHAR(50),
+                    username VARCHAR(100),
+                    password VARCHAR(100)
+                )
+            """)
+        except Exception as e:
+            print(f"Database connection error: {e}")
+
+    def insert_user(self, email, username, password):
+        try:
+            self.cursor.execute("INSERT INTO data (email, username, password) VALUES (%s, %s, %s)", 
+                                (email, username, hash_password(password)))
+            self.connection.commit()
+        except Exception as e:
+            print(f"Error inserting user: {e}")
+
+    def user_exists(self, username):
+        self.cursor.execute("SELECT * FROM data WHERE username = %s", (username,))
+        return self.cursor.fetchone() is not None
+
+    def close(self):
+        if self.connection:
+            self.connection.close()
+
+
+class WelcomeWindow:
+    def __init__(self):
+        self.w = customtkinter.CTk()
+        self.w.geometry('1280x720')
+        self.w.title('Welcome')
+
+        l1 = customtkinter.CTkLabel(master=self.w, text="Home Page", font=('Century Gothic', 60))
+        l1.place(relx=0.5, rely=0.5, anchor=tkinter.CENTER)
+
+        self.w.mainloop()
+
+
+if __name__ == "__main__":
+    root = customtkinter.CTk()
+    login_form = LoginForm(root)
+    root.mainloop()
