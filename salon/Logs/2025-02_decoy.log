@@ -1,0 +1,34 @@
+2025-02-14 22:59:36 : DEBUG : <module> : 439 : --- Start ---
+2025-02-14 22:59:36 : DEBUG : load_ui : 405 : - Load UI -
+2025-02-14 22:59:36 : ERROR : <module> : 447 : Failed
+2025-02-14 22:59:36 : ERROR : <module> : 448 : No section: 'tkinter'
+Traceback (most recent call last):
+  File "c:\Users\Galicia\Desktop\Bok folder\codes\py\salon\decoy.py", line 444, in <module>
+    load_ui()
+  File "c:\Users\Galicia\Desktop\Bok folder\codes\py\salon\decoy.py", line 410, in load_ui
+    ROOT.title(CONFIG.get('tkinter', 'title'))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\configparser.py", line 759, in get
+    d = self._unify_values(section, vars)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\configparser.py", line 1132, in _unify_values
+    raise NoSectionError(section) from None
+configparser.NoSectionError: No section: 'tkinter'
+2025-02-14 22:59:36 : DEBUG : <module> : 451 : --- End ---
+2025-02-14 23:00:16 : DEBUG : <module> : 440 : --- Start ---
+2025-02-14 23:00:16 : DEBUG : load_ui : 406 : - Load UI -
+2025-02-14 23:00:16 : ERROR : <module> : 448 : Failed
+2025-02-14 23:00:16 : ERROR : <module> : 449 : No section: 'tkinter'
+Traceback (most recent call last):
+  File "c:\Users\Galicia\Desktop\Bok folder\codes\py\salon\decoy.py", line 445, in <module>
+    load_ui()
+  File "c:\Users\Galicia\Desktop\Bok folder\codes\py\salon\decoy.py", line 411, in load_ui
+    ROOT.title(CONFIG.get('tkinter', 'title'))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\configparser.py", line 759, in get
+    d = self._unify_values(section, vars)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\configparser.py", line 1132, in _unify_values
+    raise NoSectionError(section) from None
+configparser.NoSectionError: No section: 'tkinter'
+2025-02-14 23:00:16 : DEBUG : <module> : 452 : --- End ---
