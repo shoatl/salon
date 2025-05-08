@@ -21,7 +21,7 @@ class StaffWindow:
         self.root = root
         self.root.title("Salon Staff Window")
         self.root.geometry("1300x750")
-        self.root.configure(bg="#121212")  # Deeper dark background
+        self.root.configure(bg="#241C1C")  # Deeper dark background
         
         # Initialize database
         self.db = Database1()
@@ -33,20 +33,12 @@ class StaffWindow:
             "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM"
         ]
         
-        # Available services with prices
-        self.services = {
-            "Haircut": 30.00,
-            "Hair Coloring": 60.00,
-            "Hair Styling": 40.00,
-            "Manicure": 25.00,
-            "Pedicure": 30.00,
-            "Facial": 45.00,
-            "Massage": 50.00
-        }
+    
+         # Fallback to an empty dictionary if fetching fails
         
         # Custom colors
         self.colors = {
-            "background": "#121212",
+            "background": "#241C1C",
             "primary": "#BB86FC",  # Vibrant purple
             "secondary": "#03DAC6",  # Teal accent
             "text_primary": "#FFFFFF",
@@ -63,8 +55,8 @@ class StaffWindow:
         self.content_frame = tk.Frame(self.root, bg=self.colors["background"])
         self.content_frame.pack(fill=tk.BOTH, expand=True, padx=20, pady=10)
         
-        # Start with inquiry list section
-        self.show_inquiry_list()
+        
+        
     
     def create_header(self):
         header_frame = tk.Frame(self.root, bg=self.colors["primary"], height=70)
@@ -97,7 +89,7 @@ class StaffWindow:
         }
         
         nav_buttons = [
-            ("Inquiry List", self.show_inquiry_list),
+    
             ("Walk-In", self.show_walkin),
             ("Appointment List", self.show_appointment_list),
             ("Payment", self.show_payment),
@@ -123,533 +115,12 @@ class StaffWindow:
         for widget in self.content_frame.winfo_children():
             widget.destroy()
     
-    def show_inquiry_list(self):
-        self.clear_content()
-        
-        # Updated color palette
-        self.colors = {
-            "background": "#241C1C",  # Dark, rich background
-            "primary": "#8E5E8F",     # Rich purple primary color
-            "secondary": "#3F2E40",   # Dark purple accent
-            "text_primary": "#E0E0E0",  # Light text for readability
-            "text_secondary": "#D4AF37"  # Golden accent for titles
-        }
-        
-        # Title with enhanced styling
-        title_label = tk.Label(
-            self.content_frame, 
-            text="Inquiry Management", 
-            font=("Montserrat", 22, "bold"), 
-            bg=self.colors["background"], 
-            fg=self.colors["text_secondary"],
-            padx=20,
-            pady=10
-        )
-        title_label.pack(anchor="w")
-        
-        # Decorative separator
-        separator = tk.Frame(
-            self.content_frame, 
-            height=2, 
-            bg=self.colors["primary"]
-        )
-        separator.pack(fill=tk.X, pady=(0, 15))
-        
-        # Filter and search frame with improved layout
-        filter_frame = tk.Frame(
-            self.content_frame, 
-            bg=self.colors["background"],
-            bd=1,
-            relief=tk.RAISED
-        )
-        filter_frame.pack(fill=tk.X, pady=10, padx=20)
-        filter_frame.configure(
-            highlightbackground=self.colors["primary"], 
-            highlightcolor=self.colors["primary"], 
-            highlightthickness=1
-        )
-        
-        # Date filter with enhanced styling
-        date_label = tk.Label(
-            filter_frame, 
-            text="Date Filter:", 
-            bg=self.colors["background"], 
-            fg=self.colors["text_primary"],
-            font=("Montserrat", 10, "bold")
-        )
-        date_label.pack(side=tk.LEFT, padx=10)
-        
-        self.date_filter = DateEntry(
-            filter_frame, 
-            width=12, 
-            background=self.colors["primary"], 
-            foreground=self.colors["text_primary"], 
-            borderwidth=0, 
-            date_pattern="yyyy-mm-dd",
-            font=("Montserrat", 10)
-        )
-        self.date_filter.pack(side=tk.LEFT, padx=5)
-        
-        filter_btn = tk.Button(
-            filter_frame, 
-            text="Filter", 
-            bg=self.colors["primary"], 
-            fg=self.colors["text_primary"], 
-            command=self.filter_inquiries,
-            font=("Montserrat", 10, "bold"),
-            relief=tk.FLAT,
-            activebackground=self.colors["secondary"],
-            activeforeground=self.colors["text_primary"]
-        )
-        filter_btn.pack(side=tk.LEFT, padx=5)
-        
-        # Search with enhanced styling
-        search_label = tk.Label(
-            filter_frame, 
-            text="Search:", 
-            bg=self.colors["background"], 
-            fg=self.colors["text_primary"],
-            font=("Montserrat", 10, "bold")
-        )
-        search_label.pack(side=tk.LEFT, padx=20)
-        
-        self.search_entry = tk.Entry(
-            filter_frame, 
-            width=20, 
-            bg="#1A1A1A", 
-            fg=self.colors["text_primary"], 
-            insertbackground=self.colors["primary"],
-            font=("Montserrat", 10),
-            relief=tk.FLAT,
-            highlightcolor=self.colors["primary"],
-            highlightbackground=self.colors["background"],
-            highlightthickness=1
-        )
-        self.search_entry.pack(side=tk.LEFT, padx=5)
-        
-        search_btn = tk.Button(
-            filter_frame, 
-            text="Search", 
-            bg=self.colors["primary"], 
-            fg=self.colors["text_primary"], 
-            command=self.search_inquiries,
-            font=("Montserrat", 10, "bold"),
-            relief=tk.FLAT,
-            activebackground=self.colors["secondary"],
-            activeforeground=self.colors["text_primary"]
-        )
-        search_btn.pack(side=tk.LEFT, padx=5)
-        
-        # Treeview frame
-        treeview_frame = tk.Frame(
-            self.content_frame, 
-            bg=self.colors["background"],
-            bd=1,
-            relief=tk.RAISED
-        )
-        treeview_frame.pack(fill=tk.BOTH, expand=True, pady=(10), padx=20)
-        
-        # Custom scrollbar
-        scrollbar = ttk.Scrollbar(
-            treeview_frame, 
-            style="Custom.Vertical.TScrollbar"
-        )
-        scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
-        
-        # Configure custom style for treeview
-        style = ttk.Style()
-        style.theme_use("default")
-        
-        # Custom Scrollbar Style
-        style.configure("Custom.Vertical.TScrollbar", 
-                        background=self.colors["primary"], 
-                        arrowcolor=self.colors["text_primary"])
-        
-        # Treeview Style
-        style.configure("Custom.Treeview", 
-                        background=self.colors["background"], 
-                        foreground=self.colors["text_primary"], 
-                        fieldbackground=self.colors["background"],
-                        font=("Montserrat", 10))
-        style.configure("Custom.Treeview.Heading", 
-                        background=self.colors["primary"], 
-                        foreground=self.colors["text_primary"], 
-                        font=("Montserrat", 10, "bold"))
-        
-        style.map("Custom.Treeview", 
-                background=[('selected', self.colors["secondary"])],
-                foreground=[('selected', self.colors["text_primary"])])
-        
-        # Create treeview with custom style
-        columns = ("id", "username", "email", "date", "time", "actions")
-        self.inquiry_tree = ttk.Treeview(
-            treeview_frame, 
-            columns=columns, 
-            show="headings", 
-            yscrollcommand=scrollbar.set,
-            style="Custom.Treeview"
-        )
-        scrollbar.config(command=self.inquiry_tree.yview)
-        
-        # Configure columns
-        for col in columns:
-            display_col = col.replace("_", " ").title()
-            self.inquiry_tree.heading(col, text=display_col, anchor=tk.CENTER)
-            width = 200 if col in ["email"] else 100
-            self.inquiry_tree.column(col, width=width, anchor=tk.CENTER)
-        
-        self.inquiry_tree.pack(fill=tk.BOTH, expand=True)
-        
-        # Populate treeview
-        self.populate_inquiry_tree()
     
-    def filter_inquiries(self):
-        try:
-            # Get the selected date and format it
-            date = self.date_filter.get_date().strftime("%Y-%m-%d")
-            
-            # Retrieve inquiries for the selected date
-            inquiries = self.db.get_inquiries(date)
-            
-            # Populate the treeview with filtered inquiries
-            self.populate_inquiry_tree(inquiries)
-        except Exception as e:
-            # Show error message if filtering fails
-            messagebox.showerror("Filter Error", f"Could not filter inquiries: {str(e)}")
-
-    def search_inquiries(self):
-        """
-        Search inquiries based on the search term entered in the search entry
-        """
-        try:
-            # Get the search term from the entry widget
-            search_term = self.search_entry.get().strip()
-            
-            # If search term is empty, reset to show all inquiries
-            if not search_term:
-                self.populate_inquiry_tree()
-                return
-            
-            # Call database method to search inquiries
-            # Assuming the database method can search across multiple fields
-            inquiries = self.db.search_inquiries(search_term)
-            
-            # Populate the treeview with search results
-            self.populate_inquiry_tree(inquiries)
-        
-        except Exception as e:
-            # Show error message if search fails
-            messagebox.showerror("Search Error", f"Could not search inquiries: {str(e)}")
-
-    def populate_inquiry_tree(self, inquiries=None):
-        """
-        Populate the inquiry treeview with inquiry data
-        
-        :param inquiries: Optional list of inquiries to display. 
-                        If None, retrieves all inquiries from database
-        """
-        # Clear existing items in the treeview
-        for item in self.inquiry_tree.get_children():
-            self.inquiry_tree.delete(item)
-        
-        # If no inquiries provided, fetch from database
-        if inquiries is None:
-            try:
-                inquiries = self.db.get_inquiries()
-            except Exception as e:
-                messagebox.showerror("Fetch Error", f"Could not retrieve inquiries: {str(e)}")
-                return
-        
-        # Add inquiries to treeview
-        for inquiry in inquiries:
-            # Ensure inquiry is a dictionary or has appropriate access method
-            try:
-                item_id = self.inquiry_tree.insert("", tk.END, values=(
-                    inquiry.get("id", "N/A"),
-                    inquiry.get("username", "N/A"),
-                    inquiry.get("email", "N/A"),
-                    inquiry.get("date", "N/A"),
-                    inquiry.get("time", "N/A"),
-                    "Approve | Remove"  # Actions column
-                ))
-            except Exception as e:
-                print(f"Error inserting inquiry: {e}")
-        
-        # Bind double-click event to open approval window
-        self.inquiry_tree.bind("<Double-1>", self.on_tree_double_click)
-        
-        # Bind right-click event for context menu
-        self.inquiry_tree.bind("<Button-3>", self.on_tree_right_click)
-
-    def on_tree_double_click(self, event):
-        """
-        Handle double-click event on treeview
-        """
-        # Get the selected item
-        selected_item = self.inquiry_tree.selection()
-        if not selected_item:
-            return
-        
-        # Get the inquiry ID from the selected row
-        values = self.inquiry_tree.item(selected_item[0])['values']
-        if values:
-            booking_id = values[0]  # Assuming ID is the first column
-            self.open_approval_window(booking_id)
-
-    def on_tree_right_click(self, event):
-        """
-        Handle right-click event to show context menu
-        """
-        # Get the row under the mouse
-        item = self.inquiry_tree.identify_row(event.y)
-        if not item:
-            return
-        
-        # Select the row
-        self.inquiry_tree.selection_set(item)
-        
-        # Get the values of the selected row
-        values = self.inquiry_tree.item(item)['values']
-        if not values:
-            return
-        
-        booking_id = values[0]  # Assuming ID is the first column
-        
-        # Create context menu
-        context_menu = tk.Menu(self.root, tearoff=0)
-        context_menu.add_command(
-            label="Approve", 
-            command=lambda: self.open_approval_window(booking_id)
-        )
-        context_menu.add_command(
-            label="Remove", 
-            command=lambda: self.remove_inquiry(booking_id)
-        )
-        
-        # Display the context menu
-        context_menu.post(event.x_root, event.y_root)
-    
-    def open_approval_window(self, booking_id):
-        # Get booking details
-        booking = self.db.get_booking_by_id(booking_id)
-        if not booking:
-            messagebox.showerror("Error", "Booking not found")
-            return
-        
-        # Create approval window
-        approval_window = tk.Toplevel(self.root)
-        approval_window.title("Approve Inquiry")
-        approval_window.geometry("500x600")
-        approval_window.configure(bg="#2E2E2E")
-        
-        # Title
-        title_label = tk.Label(
-            approval_window, 
-            text="Approve Inquiry", 
-            font=("Arial", 16, "bold"), 
-            bg="#2E2E2E", 
-            fg="white"
-        )
-        title_label.pack(pady=10)
-        
-        # Form frame
-        form_frame = tk.Frame(approval_window, bg="#2E2E2E")
-        form_frame.pack(fill=tk.BOTH, expand=True, padx=20, pady=10)
-        
-        # Client name
-        name_label = tk.Label(
-            form_frame, 
-            text="Client Name:", 
-            bg="#2E2E2E", 
-            fg="white", 
-            anchor="w"
-        )
-        name_label.pack(fill=tk.X, pady=(10, 2))
-        
-        name_entry = tk.Entry(form_frame, width=40)
-        name_entry.pack(fill=tk.X, pady=(0, 10))
-        name_entry.insert(0, booking["username"])
-        
-        # Services
-        services_label = tk.Label(
-            form_frame, 
-            text="Select Services:", 
-            bg="#2E2E2E", 
-            fg="white", 
-            anchor="w"
-        )
-        services_label.pack(fill=tk.X, pady=(10, 2))
-        
-        services_frame = tk.Frame(form_frame, bg="#2E2E2E")
-        services_frame.pack(fill=tk.X, pady=(0, 10))
-        
-        # Create checkbuttons for services with prices
-        service_vars = {}
-        row = 0
-        col = 0
-        for service, price in self.services.items():
-            var = tk.BooleanVar()
-            service_vars[service] = var
-            
-            service_check = tk.Checkbutton(
-                services_frame, 
-                text=f"{service} (${price:.2f})", 
-                variable=var, 
-                bg="#2E2E2E", 
-                fg="white", 
-                selectcolor="black", 
-                activebackground="#2E2E2E", 
-                activeforeground="white"
-            )
-            service_check.grid(row=row, column=col, sticky="w", padx=5, pady=2)
-            
-            col += 1
-            if col > 1:
-                col = 0
-                row += 1
-        
-        # Stylist selection
-        stylist_label = tk.Label(
-            form_frame, 
-            text="Select Stylist:", 
-            bg="#2E2E2E", 
-            fg="white", 
-            anchor="w"
-        )
-        stylist_label.pack(fill=tk.X, pady=(10, 2))
-        
-        stylists = [stylist["name"] for stylist in self.db.get_stylists()]
-        stylist_var = tk.StringVar()
-        stylist_dropdown = ttk.Combobox(
-            form_frame, 
-            textvariable=stylist_var, 
-            values=stylists, 
-            state="readonly"
-        )
-        stylist_dropdown.pack(fill=tk.X, pady=(0, 10))
-        if stylists:
-            stylist_dropdown.current(0)
-        
-        # Time slot selection
-        time_label = tk.Label(
-            form_frame, 
-            text="Select Time Slot:", 
-            bg="#2E2E2E", 
-            fg="white", 
-            anchor="w"
-        )
-        time_label.pack(fill=tk.X, pady=(10, 2))
-        
-        time_var = tk.StringVar()
-        time_var.set(booking["time"])  # Set to the requested time
-        time_dropdown = ttk.Combobox(
-            form_frame, 
-            textvariable=time_var, 
-            values=self.time_slots, 
-            state="readonly"
-        )
-        time_dropdown.pack(fill=tk.X, pady=(0, 10))
-        
-        # Update time slots when stylist is selected
-        def update_time_slots(*args):
-            if stylist_var.get():
-                date = booking["date"].strftime('%Y-%m-%d') if isinstance(booking["date"], datetime.date) else booking["date"]
-                booked_slots = self.db.get_booked_slots(stylist_var.get(), date)
-                available_slots = [slot for slot in self.time_slots if slot not in booked_slots]
-                time_dropdown['values'] = available_slots
-                if available_slots and time_var.get() not in available_slots:
-                    time_var.set(available_slots[0])
-        
-        stylist_var.trace("w", update_time_slots)
-        
-        # Specifications
-        specs_label = tk.Label(
-            form_frame, 
-            text="Specifications:", 
-            bg="#2E2E2E", 
-            fg="white", 
-            anchor="w"
-        )
-        specs_label.pack(fill=tk.X, pady=(10, 2))
-        
-        specs_text = scrolledtext.ScrolledText(form_frame, height=5)
-        specs_text.pack(fill=tk.X, pady=(0, 10))
-        
-        # Submit button
-        submit_btn = tk.Button(
-            form_frame, 
-            text="Create Appointment", 
-            bg="#6A4C93", 
-            fg="white", 
-            font=("Arial", 12), 
-            height=2, 
-            command=lambda: self.approve_inquiry(
-                booking_id, 
-                name_entry.get(), 
-                service_vars, 
-                stylist_var.get(), 
-                booking["date"], 
-                time_var.get(), 
-                specs_text.get("1.0", tk.END), 
-                approval_window
-            )
-        )
-        submit_btn.pack(fill=tk.X, pady=10)
-
-
-
-    def approve_inquiry(self, booking_id, client_name, service_vars, stylist, date, time, specifications, window):
-        # Validate inputs
-        if not client_name or not stylist or not time:
-            messagebox.showerror("Error", "Please fill in all required fields")
-            return
-        
-        # Get selected services
-        selected_services = []
-        total_price = 0
-        for service, var in service_vars.items():
-            if var.get():
-                selected_services.append(service)
-                total_price += self.services[service]
-        
-        if not selected_services:
-            messagebox.showerror("Error", "Please select at least one service")
-            return
-        
-        # Format date properly
-        if hasattr(date, 'strftime'):  # More robust type checking
-            date = date.strftime('%Y-%m-%d')
-        elif isinstance(date, str):
-            # Optional: validate date string format if needed
-            pass
-        else:
-            messagebox.showerror("Error", "Invalid date format")
-            return
-        
-        # Create appointment
-        services_str = ", ".join(selected_services)
-        self.db.add_appointment(client_name, services_str, stylist, date, time, specifications, total_price)
-        
-        # Approve inquiry in database
-        self.db.approve_inquiry(booking_id)
-        
-        # Show success message
-        messagebox.showinfo("Success", "Appointment created successfully")
-        
-        # Close the window
-        window.destroy()
-        
-        # Refresh inquiry list
-        self.populate_inquiry_tree()
-
-    def remove_inquiry(self, booking_id):
-        # Ask for confirmation
-        if messagebox.askyesno("Confirm", "Are you sure you want to remove this inquiry?"):
-            self.db.remove_inquiry(booking_id)
-            self.populate_inquiry_tree()
 
             
     def show_walkin(self):
+
+       
         # Updated color palette
         colors = {
             "background": "#241C1C",  # Dark base background
@@ -682,7 +153,7 @@ class StaffWindow:
         title_label = tk.Label(
             title_frame, 
             text="Walk-In Registration", 
-            font=("Segoe UI", 16, "bold"), 
+            font=("Arial", 18, "bold"), 
             bg=colors["primary"], 
             fg=colors["text_primary"],
             padx=15,
@@ -749,7 +220,8 @@ class StaffWindow:
         service_vars = {}
         row = 0
         col = 0
-        for service, price in self.services.items():
+        services = {service['name']: service['price'] for service in self.db.get_services()}
+        for service, price in services.items():
             var = tk.BooleanVar()
             service_vars[service] = var
             
@@ -790,7 +262,7 @@ class StaffWindow:
         stylist_label = create_styled_label(form_frame, "Select Stylist")
         stylist_label.pack(fill=tk.X, pady=(5, 1))
         
-        stylists = [stylist["name"] for stylist in self.db.get_stylists()]
+        stylists = [stylist["name"] for stylist in self.db.get_all_stylists()]
         stylist_var = tk.StringVar()
         
         stylist_dropdown = ttk.Combobox(
@@ -881,13 +353,34 @@ class StaffWindow:
             )
         )
         submit_btn.pack(fill=tk.X, pady=(5, 5))
-
+         
+        self.service_vars = service_vars
+        self.date_picker = date_picker
+        self.name_entry = name_entry 
+        self.specs_text = specs_text
+        self.stylist_var = stylist_var
+        self.time_var = time_var
     def create_walkin_appointment(self, client_name, service_vars, stylist, date, time, specifications):
+        # Validate inputs
+        if not client_name or not stylist or not time:
+            messagebox.showwarning("Missing Information", "Please fill in all required fields")
+            return
+            
         # Gather selected services
         selected_services = [service for service, var in service_vars.items() if var.get()]
         
         if not selected_services:
             messagebox.showwarning("No Services Selected", "Please select at least one service.")
+            return
+        
+        # Fetch services from the database and convert to a dictionary
+        services_dict = {service['name']: service['price'] for service in self.db.get_services()}
+        
+        # Calculate total price
+        try:
+            total_price = sum(services_dict[service] for service in selected_services)
+        except KeyError as e:
+            messagebox.showerror("Error", f"Service not found in database: {e}")
             return
         
         # Check if the selected time is available
@@ -896,25 +389,66 @@ class StaffWindow:
             messagebox.showwarning("Time Slot Unavailable", "The selected time slot is already booked.")
             return
         
-        # Calculate total price
-        total_price = sum(self.services[service] for service in selected_services)
-        
-        # Add the appointment to the database
-        appointment_id = self.db.add_appointment(
+        # Add the walk-in to the database
+        try:
+            walkin_id = self.db.add_walkin(
+                client_name=client_name,
+                services=", ".join(selected_services),
+                stylist=stylist,
+                date=date.strftime("%Y-%m-%d"),
+                time=time,
+                specifications=specifications,
+                total_price=total_price
+            )
+            
+            # Show success message
+            messagebox.showinfo("Success", f"Walk-in appointment created successfully!\nWalk-in ID: {walkin_id}")
+
+            appointment_id = self.db.add_appointment(
             client_name=client_name,
             services=", ".join(selected_services),
             stylist=stylist,
             date=date.strftime("%Y-%m-%d"),
             time=time,
             specifications=specifications,
-            total_price=total_price
+            total_price=total_price,
+            payment_status="unpaid"  # Set initial payment status
         )
         
-        # Show success message
-        messagebox.showinfo("Appointment Created", f"Walk-in appointment created successfully!\nAppointment ID: {appointment_id}")
-        
-        # Optionally, you can refresh the appointment list or clear the form
-        self.show_appointment_list()  # Refresh the appointment list
+            if appointment_id:
+            # Show success message
+                messagebox.showinfo("Success", f"Walk-in appointment created successfully!\nAppointment ID: {appointment_id}")
+            
+            # Clear form
+            self.clear_walkin_form()
+            
+        except Exception as e:
+            messagebox.showerror("Error", f"Failed to create walk-in appointment: {e}")
+
+    def clear_walkin_form(self):
+        """Clear all fields in the walk-in form"""
+        try:
+            # Reset name entry
+            self.name_entry.delete(0, tk.END)
+            
+            # Reset service checkboxes
+            for var in self.service_vars.values():
+                var.set(False)
+            
+            # Reset dropdowns
+            if self.stylist_var.get():
+                self.stylist_var.set('')
+            if self.time_var.get():    
+                self.time_var.set('')
+                
+            # Reset specifications
+            self.specs_text.delete('1.0', tk.END)
+            
+            # Reset date picker to current date
+            self.date_picker.set_date(datetime.now())
+            
+        except Exception as e:
+            messagebox.showerror("Error", f"Failed to clear form: {str(e)}")
 
     def show_appointment_list(self):
         self.clear_content()
@@ -928,7 +462,7 @@ class StaffWindow:
             text="Beautique Salon Appointments", 
             font=("Arial", 18, "bold"), 
             bg="#241C1C", 
-            fg="#8E5E8F",
+            fg="#F0F0F0",
             borderwidth=2,
             relief="flat"
         )
@@ -1110,16 +644,57 @@ class StaffWindow:
             )
             payment_btn.pack(side=tk.LEFT, padx=2)
 
+            # Get selected item
+        selected_item = self.appointment_tree.selection()
+        if selected_item:
+            values = self.appointment_tree.item(selected_item[0])['values']
+            appointment_id = values[0]  # Assuming ID is the first column
+
+            # Add "Remove Appointment" button
+            remove_btn = tk.Button(
+                self.actions_frame, 
+                text="Remove Appointment", 
+                bg="#8E5E8F", 
+                fg="white", 
+                font=("Arial", 8, "bold"),
+                activebackground="#3F2E40",
+                relief="flat",
+                command=lambda: self.remove_appointment(appointment_id) 
+            )
+            remove_btn.pack(side=tk.LEFT, padx=2)
+
     def filter_appointments(self):
         date = self.appointment_date_filter.get_date().strftime("%Y-%m-%d")
         appointments = self.db.get_appointments(date)
         self.populate_appointment_tree(appointments)
+
+    def remove_appointment(self, appointment_id):
+    # Confirm removal
+        if not messagebox.askyesno("Confirm", "Are you sure you want to remove this appointment?"):
+            return
+
+        try:
+            # Remove the appointment from the database
+            self.db.remove_appointment(appointment_id)
+
+            # Remove the appointment from the Treeview
+            for item in self.appointment_tree.get_children():
+                values = self.appointment_tree.item(item, "values")
+                if values and values[0] == appointment_id:  # Match the appointment ID
+                    self.appointment_tree.delete(item)
+                    break
+
+            # Show success message
+            messagebox.showinfo("Success", "Appointment removed successfully.")
+        except Exception as e:
+            messagebox.showerror("Error", f"Failed to remove appointment: {e}")
+
     
     
     def print_receipt(self, appointment_id, client_name, services, stylist, date, time, total_price, payment_status, specifications=''):
         # Rest of the method remains the same
         receipt_window = tk.Toplevel(self.root)
-        receipt_window.title("Print Receipt")
+        receipt_window.title("Print Tickets")
         receipt_window.geometry("600x800")  # Increased height for more receipt-like layout
         receipt_window.configure(bg="white")  # White background like paper
         
@@ -1154,7 +729,7 @@ class StaffWindow:
             fg="black", 
             font=("Courier", 10),
             relief="groove",
-            command=lambda: messagebox.showinfo("Print", "Customer receipt printed successfully")
+            command=lambda: messagebox.showinfo("Print", "Customer ticket printed successfully")
         )
         print_customer_btn.pack(side=tk.LEFT, padx=10)
         
@@ -1165,7 +740,7 @@ class StaffWindow:
             fg="black", 
             font=("Courier", 10),
             relief="groove",
-            command=lambda: messagebox.showinfo("Print", "Beautician receipt printed successfully")
+            command=lambda: messagebox.showinfo("Print", "Beautician ticket printed successfully")
         )
         print_beautician_btn.pack(side=tk.LEFT, padx=10)
         
@@ -1201,7 +776,7 @@ class StaffWindow:
         # Salon name with receipt-like styling
         salon_label = tk.Label(
             receipt_frame, 
-            text="BEATIQUE SALON", 
+            text="BEAUTIQUE SALON", 
             font=("Courier", 14, "bold"), 
             bg="white"
         )
@@ -1234,7 +809,7 @@ class StaffWindow:
 
         # Detailed receipt information
         details = [
-            f"Receipt #: {appointment_id}",
+            f"Ticket #: {appointment_id}",
             f"Date: {date}",
             f"Time: {time}",
             f"Stylist: {stylist}",
@@ -1502,12 +1077,15 @@ class StaffWindow:
         if not appointment:
             messagebox.showerror("Error", "Appointment not found.")
             return
-    
-            
-            # Refresh appointment list
-        self.populate_appointment_tree()
-            
-            # Switch to payment tab
+
+        # Remove the appointment from the Treeview
+        for item in self.appointment_tree.get_children():
+            values = self.appointment_tree.item(item, "values")
+            if values and values[0] == appointment_id:  # Match the appointment ID
+                self.appointment_tree.delete(item)
+                break
+
+        # Switch to the payment tab
         self.show_payment()
 
     def show_payment(self):
@@ -1535,7 +1113,7 @@ class StaffWindow:
         title_label = tk.Label(
             title_frame, 
             text="Payment Processing", 
-            font=("Segoe UI", 18, "bold"), 
+            font=("Arial", 18, "bold"), 
             bg=BG_DARK, 
             fg=TEXT_WHITE
         )
@@ -1556,7 +1134,7 @@ class StaffWindow:
         payment_list_label = tk.Label(
             payment_list_frame, 
             text="Payment Queue", 
-            font=("Segoe UI", 14, "bold"), 
+            font=("arial", 14, "bold"), 
             bg=BG_DARK, 
             fg=TEXT_WHITE
         )
@@ -1610,7 +1188,7 @@ class StaffWindow:
         
         self.payment_tree.column("id", width=40, anchor=tk.CENTER)
         self.payment_tree.column("client", width=100)
-        self.payment_tree.column("services", width=120)
+        self.payment_tree.column("services", width=200)
         self.payment_tree.column("total", width=60, anchor=tk.CENTER)
         self.payment_tree.column("status", width=80, anchor=tk.CENTER)
         
@@ -1747,11 +1325,22 @@ class StaffWindow:
             fg=PRIMARY_PURPLE
         )
         change_label.pack(fill=tk.X, pady=5)
-        
-        # Action Buttons
+
+        # In the show_payment method, where you create the button_frame:
         button_frame = tk.Frame(payment_details_frame, bg=BG_DARK)
         button_frame.pack(fill=tk.X, pady=10)
-        
+
+        # Add this edit button
+        edit_btn = tk.Button(
+            button_frame, 
+            text="Edit Information", 
+            font=("Segoe UI", 12), 
+            bg=DARK_ACCENT, 
+            fg=TEXT_WHITE, 
+            command=self.edit_payment_info
+        )
+        edit_btn.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=5)
+
         process_btn = tk.Button(
             button_frame, 
             text="Process Payment", 
@@ -1761,7 +1350,7 @@ class StaffWindow:
             command=self.process_payment
         )
         process_btn.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=5)
-        
+
         print_receipt_btn = tk.Button(
             button_frame, 
             text="Print Receipt", 
@@ -1770,7 +1359,163 @@ class StaffWindow:
             fg=TEXT_WHITE, 
             command=self.print_payment_receipt
         )
-        print_receipt_btn.pack(side=tk.RIGHT, expand=True, fill=tk.X, padx=5)
+        print_receipt_btn.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=5)
+
+    def edit_payment_info(self):
+        # Get selected item from treeview
+        selected_item = self.payment_tree.focus()
+        if not selected_item:
+            messagebox.showwarning("Warning", "Please select an appointment to edit")
+            return
+        
+        # Get the item data
+        item_data = self.payment_tree.item(selected_item)
+        values = item_data['values']
+        
+        # Create edit window with your theme
+        edit_window = tk.Toplevel(self.root)
+        edit_window.title("Edit Payment Information")
+        edit_window.geometry("500x500")
+        edit_window.configure(bg="#241C1C")  # Dark background
+        edit_window.grab_set()
+        
+        # Title
+        title_label = tk.Label(
+            edit_window,
+            text="Edit Payment Details",
+            font=("Georgia", 18, "bold"),
+            bg="#241C1C",
+            fg="#FFFFFF"
+        )
+        title_label.pack(pady=20)
+        
+        # Create main frame
+        form_frame = tk.Frame(
+            edit_window,
+            bg="#3F2E40",  # Dark accent color
+            highlightbackground="#8E5E8F",  # Purple border
+            highlightthickness=2
+        )
+        form_frame.pack(fill=tk.BOTH, expand=True, padx=20, pady=20)
+        
+        # Style for labels
+        label_style = {
+            "bg": "#3F2E40",
+            "fg": "#FFFFFF",
+            "font": ("Helvetica", 12)
+        }
+        
+        # Style for entries
+        entry_style = {
+            "bg": "#241C1C",
+            "fg": "#FFFFFF",
+            "font": ("Helvetica", 12),
+            "relief": tk.FLAT,
+            "insertbackground": "#FFFFFF"  # Cursor color
+        }
+        
+        # Client Name
+        tk.Label(form_frame, text="Client Name:", **label_style).pack(pady=(20, 0), padx=20, anchor="w")
+        client_var = tk.StringVar(value=values[1])
+        client_entry = tk.Entry(form_frame, textvariable=client_var, **entry_style)
+        client_entry.pack(fill=tk.X, padx=20, pady=(5, 15))
+        
+        # Services
+        tk.Label(form_frame, text="Services:", **label_style).pack(pady=(0, 0), padx=20, anchor="w")
+        services_var = tk.StringVar(value=values[2])
+        services_entry = tk.Entry(form_frame, textvariable=services_var, **entry_style)
+        services_entry.pack(fill=tk.X, padx=20, pady=(5, 15))
+        
+        # Total Price
+        tk.Label(form_frame, text="Total Price:", **label_style).pack(pady=(0, 0), padx=20, anchor="w")
+        total_var = tk.StringVar(value=values[3])
+        total_entry = tk.Entry(form_frame, textvariable=total_var, **entry_style)
+        total_entry.pack(fill=tk.X, padx=20, pady=(5, 15))
+        
+        # Status with dropdown instead of entry
+        tk.Label(form_frame, text="Status:", **label_style).pack(pady=(0, 0), padx=20, anchor="w")
+        status_var = tk.StringVar(value=values[4])
+        status_options = ["pending", "paid", "cancelled"]
+        status_menu = ttk.Combobox(
+            form_frame, 
+            textvariable=status_var,
+            values=status_options,
+            state="readonly",
+            font=("Helvetica", 12)
+        )
+        status_menu.pack(fill=tk.X, padx=20, pady=(5, 20))
+        
+        # Buttons frame
+        button_frame = tk.Frame(form_frame, bg="#3F2E40")
+        button_frame.pack(fill=tk.X, padx=20, pady=20)
+        
+        # Button style
+        button_style = {
+            "font": ("Helvetica", 12),
+            "width": 15,
+            "height": 2,
+            "bd": 0,
+            "cursor": "hand2"
+        }
+        
+        # Save button
+        def save_changes():
+            # Update treeview item
+            self.payment_tree.item(selected_item, values=(
+                values[0],  # Keep original ID
+                client_var.get(),
+                services_var.get(),
+                total_var.get(),
+                status_var.get()
+            ))
+            
+            # Update the details display
+            self.load_payment_details(None)
+            
+            edit_window.destroy()
+            messagebox.showinfo("Success", "Payment information updated successfully")
+        
+        save_btn = tk.Button(
+            button_frame,
+            text="Save Changes",
+            command=save_changes,
+            bg="#8E5E8F",  # Purple
+            fg="#FFFFFF",
+            activebackground="#3F2E40",
+            activeforeground="#FFFFFF",
+            **button_style
+        )
+        save_btn.pack(side=tk.LEFT, padx=10)
+        
+        # Cancel button
+        cancel_btn = tk.Button(
+            button_frame,
+            text="Cancel",
+            command=edit_window.destroy,
+            bg="#3F2E40",  # Dark accent
+            fg="#FFFFFF",
+            activebackground="#241C1C",
+            activeforeground="#FFFFFF",
+            **button_style
+        )
+        cancel_btn.pack(side=tk.RIGHT, padx=10)
+
+    def load_payment_details(self, event):
+        selected_item = self.payment_tree.focus()
+        if not selected_item:
+            return
+        
+        item_data = self.payment_tree.item(selected_item)
+        values = item_data['values']
+        
+        # Update the details display
+        self.client_details_var.set(f"Client: {values[1]}")
+        self.services_details_var.set(f"Services: {values[2]}")
+        self.total_details_var.set(f"Total: ${values[3]}")
+        
+        # Clear the amount received and change fields
+        self.amount_received_var.set("")
+        self.change_var.set("Change: $0.00")
 
     def populate_payment_tree(self):
         # Clear existing items
@@ -1789,7 +1534,7 @@ class StaffWindow:
             self.payment_tree.insert("", tk.END, values=(
                 payment["id"],
                 payment["client_name"],
-                payment["services"][:20] + "..." if len(payment["services"]) > 20 else payment["services"],
+                payment["services"],
                 f"${payment['total_price']:.2f}",
                 status  # Use the retrieved status
             ))
@@ -2049,7 +1794,7 @@ class StaffWindow:
             "primary": "#8E5E8F",        # Rich purple primary color
             "secondary": "#3F2E40",      # Dark purple accent
             "text_primary": "#FFFFFF",   # Light text for readability
-            "text_secondary": "#D4AF37"  # Golden accent for titles
+            "text_secondary": "#F0F0F0"  # Golden accent for titles
         }
         
         # Clear existing content
@@ -2059,7 +1804,7 @@ class StaffWindow:
         title_label = tk.Label(
             self.content_frame, 
             text="Stylist Availability", 
-            font=("Montserrat", 22, "bold"), 
+            font=("Arial", 18, "bold"), 
             bg=colors["background"], 
             fg=colors["text_secondary"],
             padx=20,
@@ -2147,7 +1892,7 @@ class StaffWindow:
             selected_date = date_picker.get_date().strftime('%Y-%m-%d')
             
             # Get all stylists
-            stylists = self.db.get_stylists()
+            stylists = self.db.get_all_stylists()
             
             # Create rows for each stylist
             for stylist in stylists:
@@ -2193,6 +1938,7 @@ class StaffWindow:
         # Initial population
         update_availability()
                     
+
     def logout(self):
         # Confirm logout
         if messagebox.askyesno("Logout", "Are you sure you want to logout?"):
